@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>마니또 미션</title>
+</head>
+<body>
+
+<h1>🎯 마니또 미션 뽑기</h1>
+
+<input id="name" placeholder="이름 입력">
+<button onclick="draw()">뽑기</button>
+
+<div id="result"></div>
+
+<script type="module">
+// 🔥 Firebase 연결
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
+import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
+
+// 👉 너가 준 코드 그대로 넣음
+const firebaseConfig = {
+  apiKey: "AIzaSyDOeRoCg9gpFC7Dp15qEIb-c0wJBmBkn7k",
+  authDomain: "manito-9a966.firebaseapp.com",
+  projectId: "manito-9a966",
+  storageBucket: "manito-9a966.firebasestorage.app",
+  messagingSenderId: "466386106190",
+  appId: "1:466386106190:web:b95ba5c6bdf6b0b142101f",
+  measurementId: "G-265JE5NT78"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+// 미션 리스트
+const missions = [
+"익명으로 간식 주기","칭찬 쪽지 주기","자리 정리해주기","응원 메시지 보내기",
+"물 대신 가져다주기","노래 추천하기","웃긴 밈 보내기","하루 3번 인사하기",
+"시험 응원하기","패션 칭찬하기","손편지 주기","간식 + 메모 주기",
+"점심 같이 먹기","필요한 물건 챙겨주기","기분 물어보기","하루 3번 도와주기",
+"좋아하는 음식 맞추기","별명 만들어주기","그림 그려주기","우산 같이 쓰기",
+"색 맞춰 선물하기","위로 한마디 하기","플레이리스트 만들어주기",
+"자리 꾸며주기","칭찬 5번 하기","말투 따라하기","다른 방식으로 3번 도와주기",
+"취향 3가지 맞추기","친구 통해 도움 주기","타이밍 맞춰 도움 주기",
+"웃게 만들기 2번","같은 사람 아닌 척 챙기기","눈치채게 만들기",
+"정보 3개 알아내기","선물 2번 전달하기","정체 안 들키기",
+"다른 사람 의심하게 만들기","잘 아는 것처럼 행동하기","일주일 꾸준히 챙기기",
+"타이밍 위로 성공하기","마지막 감동 만들기","힌트 줘도 못 맞추게 하기",
+"친구들까지 속이기","취향 맞춤 행동 3번","전혀 몰랐다는 말 듣기"
+];
+
+window.draw = async function() {
+  const name = document.getElementById("name").value.trim();
+
+  if (!name) {
+    alert("이름 입력해라!");
+    return;
+  }
+
+  const ref = doc(db, "manito", name);
+  const snap = await getDoc(ref);
+
+  // 이미 있으면 차단
+  if (snap.exists()) {
+    document.getElementById("result").innerHTML =
+      "❌ 이미 뽑았습니다!<br>" + snap.data().missions.join("<br>");
+    return;
+  }
+
+  // 랜덤 뽑기
+  let shuffled = [...missions].sort(() => 0.5 - Math.random());
+  let selected = shuffled.slice(0, 3);
+
+  // DB 저장
+  await setDoc(ref, { missions: selected });
+
+  document.getElementById("result").innerHTML =
+    `✅ 완료!<br>
+    1️⃣ ${selected[0]}<br>
+    2️⃣ ${selected[1]}<br>
+    3️⃣ ${selected[2]}`;
+};
+</script>
+
+</body>
+</html>
